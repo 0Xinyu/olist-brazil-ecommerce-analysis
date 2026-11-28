@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist 巴西电商用户价值分析 · 看板</title>
+<style>
+  /* plain CSS, no framework */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    background: #f4f6f8;
+    color: #1f2933;
+    line-height: 1.6;
+  }
+  header {
+    background: #12314f;
+    color: #ffffff;
+    padding: 18px 26px;
+  }
+  header h1 { margin: 0; font-size: 21px; font-weight: 600; }
+  header p { margin: 6px 0 0; font-size: 13px; color: #c7d6e4; }
+  nav {
+    background: #ffffff;
+    border-bottom: 1px solid #d9e0e6;
+    padding: 0 26px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  nav button {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 13px 18px;
+    font-size: 14px;
+    color: #52606d;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  nav button:hover { color: #12314f; }
+  nav button.active {
+    color: #12314f;
+    font-weight: 600;
+    border-bottom-color: #1f7a8c;
+  }
+  main { padding: 22px 26px 40px; max-width: 1180px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  h2 { font-size: 17px; margin: 0 0 4px; color: #12314f; }
+  .sub { font-size: 13px; color: #616e7c; margin: 0 0 16px; }
+  .kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: #ffffff;
+    border: 1px solid #d9e0e6;
+    border-radius: 6px;
+    padding: 12px 16px;
+    min-width: 168px;
+    flex: 1;
+  }
+  .kpi .label { font-size: 12px; color: #616e7c; }
+  .kpi .value { font-size: 22px; font-weight: 600; color: #12314f; margin-top: 2px; }
+  .kpi .note { font-size: 11px; color: #7b8794; margin-top: 2px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 16px; }
+  .card {
+    background: #ffffff;
+    border: 1px solid #d9e0e6;
+    border-radius: 6px;
+    padding: 14px;
+    flex: 1 1 440px;
+    min-width: 320px;
+  }
+  .card h3 { font-size: 14px; margin: 0 0 2px; color: #12314f; }
+  .card .q { font-size: 12px; color: #7b8794; margin: 0 0 10px; }
+  .card img {
+    width: 100%;
+    border: 1px solid #e6ebef;
+    border-radius: 4px;
+    cursor: zoom-in;
+    display: block;
+    background: #ffffff;
+  }
+  .findings {
+    background: #ffffff;
+    border: 1px solid #d9e0e6;
+    border-left: 4px solid #1f7a8c;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+  .findings h3 { font-size: 14px; margin: 0 0 8px; color: #12314f; }
+  .findings ul { margin: 0; padding-left: 20px; font-size: 13px; }
+  .findings li { margin-bottom: 5px; }
+  .warn {
+    background: #fff8e6;
+    border: 1px solid #f0d9a0;
+    border-left: 4px solid #d9a800;
+    border-radius: 6px;
+    padding: 12px 18px;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+  .warn b { color: #8a6100; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  th, td { border: 1px solid #d9e0e6; padding: 7px 10px; text-align: left; }
+  th { background: #eef2f6; color: #12314f; font-weight: 600; }
+  td.num { text-align: right; }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: #eef2f6;
+    color: #52606d;
+  }
+  .tag.p0 { background: #fdecea; color: #a32a1c; }
+  .tag.p1 { background: #fff3e0; color: #8a5300; }
+  footer {
+    border-top: 1px solid #d9e0e6;
+    background: #ffffff;
+    padding: 14px 26px;
+    font-size: 12px;
+    color: #616e7c;
+  }
+  /* lightbox */
+  #lb {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 49, 79, 0.86);
+    padding: 30px;
+    text-align: center;
+    z-index: 99;
+  }
+  #lb img { max-width: 96%; max-height: 90%; background: #ffffff; }
+  #lb span {
+    position: absolute;
+    top: 14px;
+    right: 22px;
+    color: #ffffff;
+    font-size: 30px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Olist 巴西电商 · 用户价值分析看板</h1>
+  <p>观察窗 2017-01-01 至 2018-08-31 &nbsp;|&nbsp; 97,910 笔有效订单 &nbsp;|&nbsp; 94,707 名用户 &nbsp;|&nbsp; 数据来源：Kaggle Olist 公开数据集</p>
+</header>
+
+<nav>
+  <button class="active" data-page="p1">1. 总览</button>
+  <button data-page="p2">2. 品类与地域</button>
+  <button data-page="p3">3. 复购与留存</button>
+  <button data-page="p4">4. 用户价值</button>
+  <button data-page="p5">5. 体验与支付</button>
+</nav>
+
+<main>
+
+  <!-- ================= PAGE 1 ================= -->
+  <section class="page active" id="p1">
+    <h2>1. 总览</h2>
+    <p class="sub">生意有多大，钱在哪里？</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">成交总额 GMV（已妥投，商品净额）</div><div class="value">R$ 13.18M</div><div class="note">全部有效订单：R$ 13.45M</div></div>
+      <div class="kpi"><div class="label">有效订单</div><div class="value">97,910</div><div class="note">已妥投 96,203（98.3%）</div></div>
+      <div class="kpi"><div class="label">独立用户</div><div class="value">94,707</div><div class="note">96.96% 仅购买一次</div></div>
+      <div class="kpi"><div class="label">90 天复购率</div><div class="value">1.31%</div><div class="note">1,005 / 76,878（主口径）</div></div>
+      <div class="kpi"><div class="label">同期群 M+1 留存</div><div class="value">0.48%</div><div class="note">56,337 人，14 个同期群</div></div>
+      <div class="kpi"><div class="label">跨卖家复购</div><div class="value">62.59%</div><div class="note">629 / 1,005 名复购用户</div></div>
+    </div>
+
+    <div class="findings">
+      <h3>核心结论</h3>
+      <ul>
+        <li><b>钱集中在一个格子。</b>R3_M3（高价值·沉睡）= 18,615 人（19.7%），贡献 <b>41.4% 的 GMV</b>。它大是因为人数 × 客单价（ARPU R$299），不是因为沉睡本身带来价值。</li>
+        <li><b>几乎没有留存。</b>次月留存 0.48% —— 不是「复购低」，而是几乎没有复购基础。以拉新规模为目标的预算，在这里几乎没有复利。</li>
+        <li><b>履约是迟到，不是丢件。</b>98.3% 的订单送达用户；全国迟到率 6.79% —— 问题是时效，不是丢包。</li>
+      </ul>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>月度 GMV</h3>
+        <p class="q">平台在增长吗？季节性有多强？</p>
+        <img src="output/figs/01_gmv_monthly.png" alt="月度 GMV">
+      </div>
+      <div class="card">
+        <h3>订单履约漏斗</h3>
+        <p class="q">订单在配送链路哪里流失？</p>
+        <img src="output/figs/08_funnel.png" alt="履约漏斗">
+      </div>
+    </div>
+
+    <div class="warn">
+      <b>口径说明。</b>此处复购率为主口径：<b>90 天窗口、剔除同日拆单</b> = 1.31%。对外引用时务必同时给出粗口径 <b>3.04%</b>（2,875 / 94,707），让读者看到定义差异。
+    </div>
+  </section>
+
+  <!-- ================= PAGE 2 ================= -->
+  <section class="page" id="p2">
+    <h2>2. 品类与地域</h2>
+    <p class="sub">哪些品类与州承载 GMV，配送在哪里出问题？</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">Top 10 品类</div><div class="value">62.4%</div><div class="note">占 GMV；共 72 个品类</div></div>
+      <div class="kpi"><div class="label">最大品类</div><div class="value">9.3%</div><div class="note">健康与美妆</div></div>
+      <div class="kpi"><div class="label">圣保罗（SP）</div><div class="value">38.3%</div><div class="note">RJ 13.4%；Top 10 州 87.9%</div></div>
+      <div class="kpi"><div class="label">全国迟到率</div><div class="value">6.79%</div><div class="note">6,531 单</div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Top 10 品类（按 GMV）</h3>
+        <p class="q">钱在产品上集中在哪里？</p>
+        <img src="output/figs/02_category_top10.png" alt="Top 10 品类">
+      </div>
+      <div class="card">
+        <h3>按州 GMV</h3>
+        <p class="q">地域集中度有多高？</p>
+        <img src="output/figs/03_state_gmv.png" alt="按州 GMV">
+      </div>
+      <div class="card">
+        <h3>按州迟到率</h3>
+        <p class="q">履约预算能否按区域精准投放？</p>
+        <img src="output/figs/10_late_rate_state.png" alt="按州迟到率">
+      </div>
+    </div>
+
+    <div class="findings">
+      <h3>所以呢</h3>
+      <ul>
+        <li>迟到是<b>地域</b>问题：<b>AL 21.46%</b> vs <b>AM 2.76%</b> —— 相差 7.8 倍。物流要按州治理，而不是全国一刀切。</li>
+        <li>复购多为<b>跨卖家</b>（62.59%），所以体验投入的正确层级是<b>平台</b>，而不是单个商家。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 3 ================= -->
+  <section class="page" id="p3">
+    <h2>3. 复购与留存</h2>
+    <p class="sub">用户会回来吗？留存会随时间恢复吗？</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">60 / 90 / 180 / 360 天</div><div class="value">1.03 / 1.31 / 1.99 / 3.34%</div><div class="note">各窗口复购率</div></div>
+      <div class="kpi"><div class="label">第二单间隔中位数</div><div class="value">74 天</div><div class="note">P75 = 175 天</div></div>
+      <div class="kpi"><div class="label">同期群规模</div><div class="value">56,337</div><div class="note">14 个月度同期群</div></div>
+      <div class="kpi"><div class="label">M+1 加权留存</div><div class="value">0.48%</div><div class="note">M+1 至 M+6 稳定在 0.1-0.7%</div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>复购率与间隔分布</h3>
+        <p class="q">复购有多低？回来的用户何时回来？</p>
+        <img src="output/figs/05_repurchase_curve.png" alt="复购曲线">
+      </div>
+      <div class="card">
+        <h3>同期群留存矩阵</h3>
+        <p class="q">留存会随同期群成熟而恢复吗？</p>
+        <img src="output/figs/06_cohort_retention.png" alt="同期群留存">
+      </div>
+    </div>
+
+    <div class="findings">
+      <h3>所以呢</h3>
+      <ul>
+        <li>留存<b>从不恢复</b>：M+1 到 M+6 都在 0.1%–0.7% 之间。不存在「成熟同期群变忠诚」的效果可以等待。</li>
+        <li>只有 <b>30%</b> 的复购用户在 30 天内回来 —— 召回窗口要以月为单位，而不是周。</li>
+        <li>74 天中位数是简单分位数（n = 2,054）。不要与 Kaplan-Meier 中位数 82 天混用；两者回答不同问题。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 4 ================= -->
+  <section class="page" id="p4">
+    <h2>4. 用户价值</h2>
+    <p class="sub">谁持有价值，预算应如何分配？</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">R3_M3 用户</div><div class="value">18,615</div><div class="note">占用户 19.7%</div></div>
+      <div class="kpi"><div class="label">R3_M3 的 GMV 占比</div><div class="value">41.4%</div><div class="note">ARPU R$299</div></div>
+      <div class="kpi"><div class="label">预算拆分 P0/P1/P2/P3</div><div class="value">70 / 25 / 5 / 0</div><div class="note">按 GMV 占比 × 干预系数</div></div>
+      <div class="kpi"><div class="label">单次触达成本上限</div><div class="value">R$ 0.39</div><div class="note">MDE 0.65pp，20% 毛利</div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>价值 × 风险矩阵（R × M 分层）</h3>
+        <p class="q">哪个格子装着钱？</p>
+        <img src="output/figs/07_segment_matrix.png" alt="分层矩阵">
+      </div>
+      <div class="card">
+        <h3>按优先级的行动方案</h3>
+        <p class="q">做什么，以及<b>不要</b>做什么</p>
+        <table>
+          <tr><th>优先级</th><th>人群</th><th>动作</th><th>不要做</th></tr>
+          <tr><td><span class="tag p0">P0</span></td><td>R3_M3 沉睡高价值<br>18,615（41.4% GMV）</td><td>零成本召回（邮件 / 站内）。先修复「买过两次但不满意」那一波的服务。</td><td>不做无差别发券</td></tr>
+          <tr><td><span class="tag p0">P0</span></td><td>R2_M3 流失预警高价值<br>6,875（15.7% GMV）</td><td>180 天内挽回；为迟到补偿（评分最低：3.97）</td><td>等到沉睡才动手</td></tr>
+          <tr><td><span class="tag p1">P1</span></td><td>R1_M3 冠军 + R3_M2<br>24,913（26.1% GMV）</td><td>维护并交叉销售</td><td>补贴</td></tr>
+          <tr><td><span class="tag">P2</span></td><td>M2 中价值</td><td>仅低触达自动化</td><td>人工预算</td></tr>
+          <tr><td><span class="tag">P3</span></td><td>R1_M1 / R2_M1 低价值</td><td>零投入；保护新用户体验</td><td>在此设 KPI</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="warn">
+      <b>召回的经济性由算术决定，而不是主观意见。</b>整格 50/50 拆分，每臂 9,307 人；按 2.25% 规划基线、alpha 0.05、功效 0.8，最小可检测效应为 <b>0.65pp</b>。即每 1,000 次触达带来 6.5 个复购用户 × R$299 = R$1,947 增量 GMV，按 20% 毛利 = R$389 —— 因此单次触达最多只能花 <b>R$0.39</b>。R$20 的券是上限的 51 倍。<b>仅为高意向子集（打开邮件或加购）发券。</b>实验设计见 A/B 方案（仅设计）。
+    </div>
+  </section>
+
+  <!-- ================= PAGE 5 ================= -->
+  <section class="page" id="p5">
+    <h2>5. 体验与支付</h2>
+    <p class="sub">用户如何支付，配送是否伤害体验？</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">信用卡占比</div><div class="value">75.5%</div><div class="note">代金券第二</div></div>
+      <div class="kpi"><div class="label">全额支付</div><div class="value">48.5%</div><div class="note">平均 2.93 期</div></div>
+      <div class="kpi"><div class="label">评价：迟到 vs 准时</div><div class="value">2.27 vs 4.29</div><div class="note">延误档降至 1.71</div></div>
+      <div class="kpi"><div class="label">评价覆盖率</div><div class="value">99.26%</div><div class="note">97,181 / 97,910 单</div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>支付构成与分期</h3>
+        <p class="q">巴西用户如何付款？</p>
+        <img src="output/figs/04_payment_mix.png" alt="支付构成">
+      </div>
+      <div class="card">
+        <h3>配送延误与评分</h3>
+        <p class="q">延误伤害的是谁？</p>
+        <img src="output/figs/09_delay_vs_review.png" alt="延误与评分">
+      </div>
+    </div>
+
+    <div class="findings">
+      <h3>所以呢</h3>
+      <ul>
+        <li><b>延误明显伤害满意度</b>：迟到订单平均 2.27，准时订单 4.29。</li>
+        <li><b>但延误并未显著伤害复购</b> —— 控制混淆因素后，效应不显著（p = 0.589）。宣称「更快配送会提升复购」会是缺乏证据的因果结论。</li>
+        <li>因此履约项目的依据是<b>体验指标（迟到率、评分）</b>，而不是复购承诺。</li>
+      </ul>
+    </div>
+
+    <div class="warn">
+      <b>需谨慎解读。</b>评价发生在配送<em>之后</em>，因此「延误 → 评价」可能包含反向因果；且这是 2017-2018 的历史快照，无法在上面做实验。召回项目的 A/B 设计另行记录为<b>仅方案</b>（A/B 方案，仅设计）—— 不是实测结果。
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Olist 巴西电商用户价值分析 · 看板（共 5 页）。所有图表由 <code>tools/make_charts.py</code> 基于校验后的 <code>data/mart/*.csv</code> 图层生成；此处每个数字均来自项目手册。图表与指标定义由作者实际执行并复跑。数据：Kaggle Olist 公开数据集（2016-2018），观察窗 2017-01-01 至 2018-08-31。
+</footer>
+
+<div id="lb"><span id="lbx">&times;</span><img id="lbi" src="" alt=""></div>
+
+<script>
+  // tab switch
+  var buttons = document.querySelectorAll("nav button");
+  var pages = document.querySelectorAll(".page");
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].onclick = function () {
+      for (var j = 0; j < buttons.length; j++) buttons[j].className = "";
+      for (var k = 0; k < pages.length; k++) pages[k].className = "page";
+      this.className = "active";
+      document.getElementById(this.getAttribute("data-page")).className = "page active";
+      window.scrollTo(0, 0);
+    };
+  }
+
+  // click a chart to enlarge
+  var lb = document.getElementById("lb");
+  var lbi = document.getElementById("lbi");
+  var imgs = document.querySelectorAll(".card img");
+  for (var m = 0; m < imgs.length; m++) {
+    imgs[m].onclick = function () {
+      lbi.src = this.src;
+      lb.style.display = "block";
+    };
+  }
+  document.getElementById("lbx").onclick = function () { lb.style.display = "none"; };
+  lb.onclick = function (e) {
+    if (e.target === lb) lb.style.display = "none";
+  };
+  document.onkeydown = function (e) {
+    if (e.key === "Escape") lb.style.display = "none";
+  };
+</script>
+
+</body>
+</html>

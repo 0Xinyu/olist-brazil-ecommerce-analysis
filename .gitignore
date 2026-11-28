@@ -11,6 +11,7 @@
 !.gitignore
 !README.md
 !dashboard.html
+!dashboard_cn.html
 
 # ---- 数据建模 SQL 与运行器 ----
 !sql/
