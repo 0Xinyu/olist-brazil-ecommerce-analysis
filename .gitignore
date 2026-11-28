@@ -34,6 +34,8 @@
 output/*
 !output/figs/
 !output/figs/**
+!output/figs_cn/
+!output/figs_cn/**
 !output/dashboard.html
 
 # ---- 自建说明文档 ----
