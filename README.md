@@ -65,7 +65,7 @@ Olist 是巴西的中小商家聚合平台。这份数据覆盖 2016–09 至 20
 │   └── Olist项目执行手册_精简版.md / .docx
 ├── output/
 │   ├── figs/                  10 张分析图表（PNG）
-│   └── dashboard.html         看板生成源（与根目录 dashboard.html 内容一致）
+│   └── dashboard.html         看板生成源；根目录 dashboard.html 已把图片路径改为 output/figs/ 以适配 GitHub Pages
 └── docs/
     ├── metrics.md             指标口径与边界说明
     └── validation.md          复现验证记录（C1–C8 校验）
