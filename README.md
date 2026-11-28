@@ -39,6 +39,7 @@ Olist 是巴西的中小商家聚合平台。这份数据覆盖 2016–09 至 20
 ```
 .
 ├── README.md                  ← 你正在看的文件
+├── dashboard.html             可交互看板（开启 GitHub Pages 后可在线访问，见 §七）
 ├── sql/                       数据建模（DuckDB）：清洗 → 订单层 → 用户层 → R×M 分层
 │   ├── 02_orders_clean.sql    清洗层：状态过滤 + 窗口截断      （97,910 行）
 │   ├── 03_order_level.sql     订单级宽表 + 金额对账           （97,910 行）
@@ -64,7 +65,7 @@ Olist 是巴西的中小商家聚合平台。这份数据覆盖 2016–09 至 20
 │   └── Olist项目执行手册_精简版.md / .docx
 ├── output/
 │   ├── figs/                  10 张分析图表（PNG）
-│   └── dashboard.html         可交互看板（浏览器直接打开）
+│   └── dashboard.html         看板生成源（与根目录 dashboard.html 内容一致）
 └── docs/
     ├── metrics.md             指标口径与边界说明
     └── validation.md          复现验证记录（C1–C8 校验）
@@ -140,7 +141,7 @@ python tools/make_charts.py           # 生成 output/figs/ 下 10 张图
 | A/B 实验方案 | [01_定稿/06_实验方案.md](01_定稿/06_实验方案.md) |
 | 分层运营方案 8 章 | `01_定稿/09-1_*` ~ `09-8_*.md` |
 | 执行手册（口径红线 / 跑数规范） | [01_定稿/Olist项目执行手册_精简版.md](01_定稿/Olist项目执行手册_精简版.md) |
-| 可交互看板 | [output/dashboard.html](output/dashboard.html)（下载后用浏览器打开） |
+| 可交互看板 | 在线：<https://0xinyu.github.io/olist-brazil-ecommerce-analysis/dashboard.html>（需在仓库 **Settings → Pages** 开启后生效）；本地文件：[dashboard.html](dashboard.html) |
 
 ---
 
