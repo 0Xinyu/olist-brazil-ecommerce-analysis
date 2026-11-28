@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist User Value Analysis - Dashboard</title>
+<style>
+  /* plain CSS, no framework */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f6f8;
+    color: #1f2933;
+    line-height: 1.5;
+  }
+  header {
+    background: #12314f;
+    color: #ffffff;
+    padding: 18px 26px;
+  }
+  header h1 { margin: 0; font-size: 21px; font-weight: 600; }
+  header p { margin: 6px 0 0; font-size: 13px; color: #c7d6e4; }
+  nav {
+    background: #ffffff;
+    border-bottom: 1px solid #d9e0e6;
+    padding: 0 26px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  nav button {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 13px 18px;
+    font-size: 14px;
+    color: #52606d;
+    cursor: pointer;
+  }
+  nav button:hover { color: #12314f; }
+  nav button.active {
+    color: #12314f;
+    font-weight: 600;
+    border-bottom-color: #1f7a8c;
+  }
+  main { padding: 22px 26px 40px; max-width: 1180px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  h2 { font-size: 17px; margin: 0 0 4px; color: #12314f; }
+  .sub { font-size: 13px; color: #616e7c; margin: 0 0 16px; }
+  .kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: #ffffff;
+    border: 1px solid #d9e0e6;
+    border-radius: 6px;
+    padding: 12px 16px;
+    min-width: 168px;
+    flex: 1;
+  }
+  .kpi .label { font-size: 12px; color: #616e7c; }
+  .kpi .value { font-size: 22px; font-weight: 600; color: #12314f; margin-top: 2px; }
+  .kpi .note { font-size: 11px; color: #7b8794; margin-top: 2px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 16px; }
+  .card {
+    background: #ffffff;
+    border: 1px solid #d9e0e6;
+    border-radius: 6px;
+    padding: 14px;
+    flex: 1 1 440px;
+    min-width: 320px;
+  }
+  .card h3 { font-size: 14px; margin: 0 0 2px; color: #12314f; }
+  .card .q { font-size: 12px; color: #7b8794; margin: 0 0 10px; }
+  .card img {
+    width: 100%;
+    border: 1px solid #e6ebef;
+    border-radius: 4px;
+    cursor: zoom-in;
+    display: block;
+    background: #ffffff;
+  }
+  .findings {
+    background: #ffffff;
+    border: 1px solid #d9e0e6;
+    border-left: 4px solid #1f7a8c;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+  .findings h3 { font-size: 14px; margin: 0 0 8px; color: #12314f; }
+  .findings ul { margin: 0; padding-left: 20px; font-size: 13px; }
+  .findings li { margin-bottom: 5px; }
+  .warn {
+    background: #fff8e6;
+    border: 1px solid #f0d9a0;
+    border-left: 4px solid #d9a800;
+    border-radius: 6px;
+    padding: 12px 18px;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+  .warn b { color: #8a6100; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  th, td { border: 1px solid #d9e0e6; padding: 7px 10px; text-align: left; }
+  th { background: #eef2f6; color: #12314f; font-weight: 600; }
+  td.num { text-align: right; }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: #eef2f6;
+    color: #52606d;
+  }
+  .tag.p0 { background: #fdecea; color: #a32a1c; }
+  .tag.p1 { background: #fff3e0; color: #8a5300; }
+  footer {
+    border-top: 1px solid #d9e0e6;
+    background: #ffffff;
+    padding: 14px 26px;
+    font-size: 12px;
+    color: #616e7c;
+  }
+  /* lightbox */
+  #lb {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 49, 79, 0.86);
+    padding: 30px;
+    text-align: center;
+    z-index: 99;
+  }
+  #lb img { max-width: 96%; max-height: 90%; background: #ffffff; }
+  #lb span {
+    position: absolute;
+    top: 14px;
+    right: 22px;
+    color: #ffffff;
+    font-size: 30px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Olist E-commerce User Value Analysis &mdash; Dashboard</h1>
+  <p>Window 2017-01-01 to 2018-08-31 &nbsp;|&nbsp; 97,910 valid orders &nbsp;|&nbsp; 94,707 unique customers &nbsp;|&nbsp; Source: Kaggle Olist public dataset</p>
+</header>
+
+<nav>
+  <button class="active" data-page="p1">1. Overview</button>
+  <button data-page="p2">2. Products &amp; Geography</button>
+  <button data-page="p3">3. Repurchase &amp; Retention</button>
+  <button data-page="p4">4. Customer Value</button>
+  <button data-page="p5">5. Experience &amp; Payments</button>
+</nav>
+
+<main>
+
+  <!-- ================= PAGE 1 ================= -->
+  <section class="page active" id="p1">
+    <h2>1. Overview</h2>
+    <p class="sub">How big is the business, and where is the money?</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">GMV (delivered, item net)</div><div class="value">R$ 13.18M</div><div class="note">all valid orders: R$ 13.45M</div></div>
+      <div class="kpi"><div class="label">Valid orders</div><div class="value">97,910</div><div class="note">96,203 delivered (98.3%)</div></div>
+      <div class="kpi"><div class="label">Unique customers</div><div class="value">94,707</div><div class="note">96.96% bought only once</div></div>
+      <div class="kpi"><div class="label">90-day repurchase rate</div><div class="value">1.31%</div><div class="note">1,005 / 76,878 (main caliber)</div></div>
+      <div class="kpi"><div class="label">Cohort M+1 retention</div><div class="value">0.48%</div><div class="note">56,337 users, 14 cohorts</div></div>
+      <div class="kpi"><div class="label">Cross-seller repurchase</div><div class="value">62.59%</div><div class="note">629 / 1,005 repeat buyers</div></div>
+    </div>
+
+    <div class="findings">
+      <h3>Headline findings</h3>
+      <ul>
+        <li><b>Money sits in one cell.</b> R3_M3 (high-value, silent) = 18,615 users (19.7%) and <b>41.4% of GMV</b>. It is large because of users &times; basket size (ARPU R$299), not because silence pays.</li>
+        <li><b>There is almost no retention.</b> Next-month retention is 0.48% &mdash; not "low repurchase", but almost no repeat base. Budgets aimed at acquisition scale have near-zero compounding here.</li>
+        <li><b>Fulfillment delays, it does not drop.</b> 98.3% of orders reach the customer; the national late rate is 6.79% &mdash; the problem is timing, not lost parcels.</li>
+      </ul>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>GMV by month</h3>
+        <p class="q">Is the platform growing? How strong is seasonality?</p>
+        <img src="figs/01_gmv_monthly.png" alt="GMV by month">
+      </div>
+      <div class="card">
+        <h3>Order fulfilment funnel</h3>
+        <p class="q">Where do orders leak in the delivery chain?</p>
+        <img src="figs/08_funnel.png" alt="Funnel">
+      </div>
+    </div>
+
+    <div class="warn">
+      <b>Caliber note.</b> The repurchase rate quoted here is the main caliber: <b>90-day window, same-day split orders excluded</b> = 1.31%. When quoting it to an audience, always pair it with the crude value <b>3.04%</b> (2,875 / 94,707) so the reader sees the definition gap.
+    </div>
+  </section>
+
+  <!-- ================= PAGE 2 ================= -->
+  <section class="page" id="p2">
+    <h2>2. Products &amp; Geography</h2>
+    <p class="sub">Which categories and states carry the GMV, and where does delivery fail?</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">Top 10 categories</div><div class="value">62.4%</div><div class="note">of GMV; 72 categories in total</div></div>
+      <div class="kpi"><div class="label">Largest category</div><div class="value">9.3%</div><div class="note">health &amp; beauty</div></div>
+      <div class="kpi"><div class="label">Sao Paulo (SP)</div><div class="value">38.3%</div><div class="note">RJ 13.4%; top 10 states 87.9%</div></div>
+      <div class="kpi"><div class="label">National late rate</div><div class="value">6.79%</div><div class="note">6,531 orders</div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Top 10 categories by GMV</h3>
+        <p class="q">Where is the money concentrated by product?</p>
+        <img src="figs/02_category_top10.png" alt="Top 10 categories">
+      </div>
+      <div class="card">
+        <h3>GMV by state</h3>
+        <p class="q">How concentrated is the geography?</p>
+        <img src="figs/03_state_gmv.png" alt="GMV by state">
+      </div>
+      <div class="card">
+        <h3>Late delivery rate by state</h3>
+        <p class="q">Can the fulfilment budget be targeted by region?</p>
+        <img src="figs/10_late_rate_state.png" alt="Late rate by state">
+      </div>
+    </div>
+
+    <div class="findings">
+      <h3>So what</h3>
+      <ul>
+        <li>Late delivery is a <b>regional</b> problem: <b>AL 21.46%</b> vs <b>AM 2.76%</b> &mdash; a 7.8x gap. Fix logistics state by state, not nationally.</li>
+        <li>Repurchase is mostly <b>cross-seller</b> (62.59%), so the right level for experience investment is the <b>platform</b>, not a single merchant.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 3 ================= -->
+  <section class="page" id="p3">
+    <h2>3. Repurchase &amp; Retention</h2>
+    <p class="sub">Do customers come back, and does retention recover over time?</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">60 / 90 / 180 / 360-day</div><div class="value">1.03 / 1.31 / 1.99 / 3.34%</div><div class="note">repurchase rate by window</div></div>
+      <div class="kpi"><div class="label">Median gap to 2nd order</div><div class="value">74 days</div><div class="note">P75 = 175 days</div></div>
+      <div class="kpi"><div class="label">Cohort size</div><div class="value">56,337</div><div class="note">14 monthly cohorts</div></div>
+      <div class="kpi"><div class="label">M+1 weighted retention</div><div class="value">0.48%</div><div class="note">M+1 to M+6 stays 0.1-0.7%</div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Repurchase rate &amp; gap distribution</h3>
+        <p class="q">How low is repurchase? When do returning buyers come back?</p>
+        <img src="figs/05_repurchase_curve.png" alt="Repurchase curve">
+      </div>
+      <div class="card">
+        <h3>Cohort retention matrix</h3>
+        <p class="q">Does retention recover as cohorts mature?</p>
+        <img src="figs/06_cohort_retention.png" alt="Cohort retention">
+      </div>
+    </div>
+
+    <div class="findings">
+      <h3>So what</h3>
+      <ul>
+        <li>Retention <b>never recovers</b>: M+1 through M+6 all sit between 0.1% and 0.7%. There is no "mature cohort becomes loyal" effect to wait for.</li>
+        <li>Only <b>30%</b> of returning buyers come back within 30 days &mdash; win-back windows must be measured in months, not weeks.</li>
+        <li>Median gap 74 days is a simple quantile (n = 2,054). Do not swap it with the Kaplan-Meier median of 82 days; the two answer different questions.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 4 ================= -->
+  <section class="page" id="p4">
+    <h2>4. Customer Value</h2>
+    <p class="sub">Who holds the value, and how should the budget be split?</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">R3_M3 users</div><div class="value">18,615</div><div class="note">19.7% of users</div></div>
+      <div class="kpi"><div class="label">R3_M3 share of GMV</div><div class="value">41.4%</div><div class="note">ARPU R$299</div></div>
+      <div class="kpi"><div class="label">Budget split P0/P1/P2/P3</div><div class="value">70 / 25 / 5 / 0</div><div class="note">by GMV share x intervention factor</div></div>
+      <div class="kpi"><div class="label">Cost cap per touch</div><div class="value">R$ 0.39</div><div class="note">MDE 0.65pp, 20% margin</div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Value x risk matrix (R x M segments)</h3>
+        <p class="q">Which cell holds the money?</p>
+        <img src="figs/07_segment_matrix.png" alt="Segment matrix">
+      </div>
+      <div class="card">
+        <h3>Action plan by priority</h3>
+        <p class="q">What to do, and what NOT to do</p>
+        <table>
+          <tr><th>Priority</th><th>Segment</th><th>Action</th><th>Do not</th></tr>
+          <tr><td><span class="tag p0">P0</span></td><td>R3_M3 silent high-value<br>18,615 (41.4% GMV)</td><td>Zero-cost win-back (email / onsite). Fix service first for the "bought twice, unhappy" wave.</td><td>No blanket vouchers</td></tr>
+          <tr><td><span class="tag p0">P0</span></td><td>R2_M3 at-risk high-value<br>6,875 (15.7% GMV)</td><td>Recover inside 180 days; compensate for late delivery (lowest rating: 3.97)</td><td>Wait until silent</td></tr>
+          <tr><td><span class="tag p1">P1</span></td><td>R1_M3 champions + R3_M2<br>24,913 (26.1% GMV)</td><td>Keep and cross-sell</td><td>Subsidise</td></tr>
+          <tr><td><span class="tag">P2</span></td><td>M2 mid-value</td><td>Low-touch automation only</td><td>Manual budget</td></tr>
+          <tr><td><span class="tag">P3</span></td><td>R1_M1 / R2_M1 low-value</td><td>Zero spend; protect new-user experience</td><td>Set a KPI here</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="warn">
+      <b>The win-back economy is decided by arithmetic, not by opinion.</b> 50/50 split of the full cell gives 9,307 per arm; at a 2.25% planning baseline, alpha 0.05 and power 0.8 the minimum detectable effect is <b>0.65pp</b>. That is 6.5 returning buyers per 1,000 touches &times; R$299 = R$1,947 incremental GMV, R$389 gross margin at 20% &mdash; so a touch may cost at most <b>R$0.39</b>. A R$20 voucher is 51x the cap. <b>Vouchers only for the high-intent subset (opened the email or added to cart).</b> Experimental design: see the A/B plan (design only).
+    </div>
+  </section>
+
+  <!-- ================= PAGE 5 ================= -->
+  <section class="page" id="p5">
+    <h2>5. Experience &amp; Payments</h2>
+    <p class="sub">How do customers pay, and does delivery hurt the experience?</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">Credit card share</div><div class="value">75.5%</div><div class="note">voucher 2nd</div></div>
+      <div class="kpi"><div class="label">Paid in full</div><div class="value">48.5%</div><div class="note">avg 2.93 instalments</div></div>
+      <div class="kpi"><div class="label">Review: late vs on-time</div><div class="value">2.27 vs 4.29</div><div class="note">delay buckets fall to 1.71</div></div>
+      <div class="kpi"><div class="label">Review coverage</div><div class="value">99.26%</div><div class="note">97,181 / 97,910 orders</div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Payment mix &amp; instalments</h3>
+        <p class="q">How do Brazilian customers pay?</p>
+        <img src="figs/04_payment_mix.png" alt="Payment mix">
+      </div>
+      <div class="card">
+        <h3>Delivery delay vs review score</h3>
+        <p class="q">Whom does the delay hurt?</p>
+        <img src="figs/09_delay_vs_review.png" alt="Delay vs review">
+      </div>
+    </div>
+
+    <div class="findings">
+      <h3>So what</h3>
+      <ul>
+        <li><b>Delay clearly hurts satisfaction</b>: late orders average 2.27 vs 4.29 for on-time orders.</li>
+        <li><b>But delay does NOT measurably hurt repurchase</b> &mdash; after controlling for confounders, the effect is not significant (p = 0.589). Reporting "faster delivery will lift repurchase" would be an unsupported causal claim.</li>
+        <li>Therefore the fulfilment programme is justified by <b>experience metrics (late rate, review score)</b>, not by a repurchase promise.</li>
+      </ul>
+    </div>
+
+    <div class="warn">
+      <b>Read with care.</b> Reviews are generated <em>after</em> delivery, so delay &rarr; review may involve reverse causality; and this is a 2017-2018 historical snapshot, so no experiment can be run on it. The A/B design for the win-back programme is documented separately as a <b>plan only</b> (A/B plan, design only) &mdash; not as measured results.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Olist User Value Analysis &mdash; dashboard (5 pages). All figures are produced by <code>tools/make_charts.py</code> from the validated <code>data/mart/*.csv</code> layer; every number shown here comes from the project handbook. Figures and metric definitions were executed and re-run by the author. Data: Kaggle Olist public dataset (2016-2018), observation window 2017-01-01 to 2018-08-31.
+</footer>
+
+<div id="lb"><span id="lbx">&times;</span><img id="lbi" src="" alt=""></div>
+
+<script>
+  // tab switch
+  var buttons = document.querySelectorAll("nav button");
+  var pages = document.querySelectorAll(".page");
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].onclick = function () {
+      for (var j = 0; j < buttons.length; j++) buttons[j].className = "";
+      for (var k = 0; k < pages.length; k++) pages[k].className = "page";
+      this.className = "active";
+      document.getElementById(this.getAttribute("data-page")).className = "page active";
+      window.scrollTo(0, 0);
+    };
+  }
+
+  // click a chart to enlarge
+  var lb = document.getElementById("lb");
+  var lbi = document.getElementById("lbi");
+  var imgs = document.querySelectorAll(".card img");
+  for (var m = 0; m < imgs.length; m++) {
+    imgs[m].onclick = function () {
+      lbi.src = this.src;
+      lb.style.display = "block";
+    };
+  }
+  document.getElementById("lbx").onclick = function () { lb.style.display = "none"; };
+  lb.onclick = function (e) {
+    if (e.target === lb) lb.style.display = "none";
+  };
+  document.onkeydown = function (e) {
+    if (e.key === "Escape") lb.style.display = "none";
+  };
+</script>
+
+</body>
+</html>

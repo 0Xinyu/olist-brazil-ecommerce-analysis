@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist · Stage 4 Charts</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --blue:#2E6E9E; --lblue:#8FB8D6; --pale:#D9E4EE;
+    --orange:#D9822B; --red:#B23A48; --gray:#5A5A5A; --line:#E5E5E5;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:#F5F7FA; color:#22303D;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    background:var(--navy); color:#fff; padding:44px 32px 36px;
+  }
+  header .wrap{max-width:1080px;margin:0 auto}
+  header h1{margin:0 0 10px; font-size:27px; font-weight:700; letter-spacing:-.3px}
+  header p{margin:0; color:#B9CEE0; font-size:13.5px; line-height:1.7}
+  header .kpis{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:14px; margin-top:26px;
+  }
+  header .kpi{background:rgba(255,255,255,.07); border-left:2px solid var(--orange); padding:11px 14px}
+  header .kpi b{display:block; font-size:20px; font-weight:700; color:#fff}
+  header .kpi span{font-size:11px; color:#9FB9CE; letter-spacing:.4px; text-transform:uppercase}
+  main{max-width:1080px; margin:0 auto; padding:34px 32px 70px}
+  section{background:#fff; border:1px solid var(--line); border-radius:6px; padding:26px 28px 22px; margin-bottom:24px}
+  .head{display:flex; align-items:baseline; gap:12px; margin-bottom:6px; flex-wrap:wrap}
+  .num{
+    font-size:11px; font-weight:700; color:#fff; background:var(--blue);
+    padding:2px 7px; border-radius:3px; letter-spacing:.5px;
+  }
+  h2{margin:0; font-size:17px; font-weight:700; color:var(--navy); letter-spacing:-.2px}
+  .q{margin:0 0 14px 0; font-size:13px; color:var(--gray); line-height:1.65}
+  .q b{color:var(--red)}
+  img{width:100%; height:auto; display:block; border-radius:3px}
+  .note{
+    margin-top:13px; padding:11px 14px; background:#F7F9FB;
+    border-left:2px solid var(--lblue); font-size:12.5px; line-height:1.7; color:#40505F;
+  }
+  .note b{color:var(--navy)}
+  .warn{border-left-color:var(--red); background:#FCF6F7}
+  footer{
+    max-width:1080px; margin:0 auto; padding:0 32px 60px;
+    font-size:11.5px; color:#8A98A6; line-height:1.8;
+  }
+  footer b{color:var(--gray)}
+  @media(max-width:640px){
+    header{padding:30px 20px 26px} main{padding:22px 16px 50px}
+    section{padding:20px 16px} header h1{font-size:21px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Olist Brazilian E-Commerce · Customer Value Analysis</h1>
+    <p>
+      Nine raw CSVs → one four-layer model → ten charts.<br>
+      Window 2017-01-01 to 2018-08-31 · valid orders only (canceled / unavailable excluded) ·
+      97,910 orders · 94,707 unique customers
+    </p>
+    <div class="kpis">
+      <div class="kpi"><b>R$ 13.18M</b><span>Delivered GMV</span></div>
+      <div class="kpi"><b>1.31%</b><span>90-day repurchase</span></div>
+      <div class="kpi"><b>3.04%</b><span>Lifetime repurchase (crude)</span></div>
+      <div class="kpi"><b>41.4%</b><span>GMV in "cannot lose them"</span></div>
+      <div class="kpi"><b>6.79%</b><span>Late delivery rate</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="head"><span class="num">01</span><h2>GMV is growing, but the base is tiny</h2></div>
+  <p class="q">20 months of valid orders. Black Friday 2017 lifted monthly GMV to R$ 1.00M from R$ 0.66M in October — then it never fell back. Growth is real, and it is seasonal.</p>
+  <img src="01_gmv_monthly.png" alt="Monthly GMV and order volume">
+</section>
+
+<section>
+  <div class="head"><span class="num">02</span><h2>Revenue is concentrated in a handful of categories</h2></div>
+  <p class="q">Health &amp; beauty alone is <b>9.3%</b> of GMV; the top 10 categories carry <b>62.4%</b>. Category-level strategy can move the needle without touching the long tail.</p>
+  <img src="02_category_top10.png" alt="Top 10 categories by GMV">
+</section>
+
+<section>
+  <div class="head"><span class="num">03</span><h2>And in one state</h2></div>
+  <p class="q"><b>SP alone is 38.3%</b> of GMV, the top 10 states are <b>87.9%</b>. Logistics and marketing budgets should not be spread evenly across 27 states.</p>
+  <img src="03_state_gmv.png" alt="GMV by customer state">
+</section>
+
+<section>
+  <div class="head"><span class="num">04</span><h2>How Brazilians actually pay</h2></div>
+  <p class="q"><b>75.5%</b> of orders are credit card, and only <b>48.5%</b> pay in full — average 2.93 installments, with a visible spike at 10. Installment design is a real lever here, not a footnote.</p>
+  <img src="04_payment_mix.png" alt="Payment method and installments">
+</section>
+
+<section>
+  <div class="head"><span class="num">05</span><h2>The core finding: almost nobody comes back</h2></div>
+  <p class="q">90-day repurchase is <b>1.31%</b> (1,005 / 76,878). Even with a full 360-day window it is only <b>3.34%</b>. And repeat buyers arrive slowly: <b>median wait is 74 days</b>, only 30% return within a month. A 30-day win-back cadence wastes most of them.</p>
+  <img src="05_repurchase_curve.png" alt="Repurchase curve">
+  <div class="note">
+    <b>Why two thresholds matter:</b> the crude lifetime rate (3.04%) and the 90-day rate (1.31%) are not competing numbers —
+    they answer different questions. The crude rate inflates retention by counting same-day split orders and by giving recent
+    buyers a shot at a 20-month window. <b>Always report them as a pair.</b>
+  </div>
+</section>
+
+<section>
+  <div class="head"><span class="num">06</span><h2>Retention never recovers</h2></div>
+  <p class="q">Fourteen monthly cohorts, six months of follow-up. Month-1 retention sits at <b>0.2–0.7%</b> and <b>never</b> climbs back. There is no "month 6 rebound" to wait for — this is a one-purchase-per-customer platform, not a subscription business with a dip.</p>
+  <img src="06_cohort_retention.png" alt="Cohort retention heatmap">
+</section>
+
+<section>
+  <div class="head"><span class="num">07</span><h2>Where the money actually sits</h2></div>
+  <p class="q">Recency × monetary, three bands each. The single most important cell: <b>"Cannot lose them" — 18,615 customers, 19.7% of the base, holding 41.4% of GMV</b>. A fifth of the customers carry two-fifths of the revenue and have not ordered in over six months.</p>
+  <img src="07_segment_matrix.png" alt="Value x risk matrix">
+  <div class="note">
+    <b>This is the action list.</b> Win-back budget goes to R3_M3 first (41.4% GMV), then R2_M3 (15.7%, still reachable).
+    Champions (R1_M3) are worth keeping but only hold 13.7% — retention spend should not be weighted by customer count.
+  </div>
+</section>
+
+<section>
+  <div class="head"><span class="num">08</span><h2>The pipeline does not leak</h2></div>
+  <p class="q"><b>98.3%</b> of valid orders reach delivery. There is no meaningful attrition to fix in the funnel — the operational failure mode is <b>lateness</b>, not drop-off. This redirects the whole ops agenda.</p>
+  <img src="08_funnel.png" alt="Order lifecycle">
+</section>
+
+<section>
+  <div class="head"><span class="num">09</span><h2>Delay destroys satisfaction — but not repurchase</h2></div>
+  <p class="q">Late orders average <b>2.27</b> vs <b>4.29</b> for on-time (Δ 2.02, p ≈ 0). But the effect on repurchase is <b>not significant</b> after correcting for right-censoring: p = 0.179 univariate, p = 0.589 in the multivariate logit. The chain breaks at "delay → satisfaction", not "delay → retention".</p>
+  <img src="09_delay_vs_review.png" alt="Delay vs review score">
+  <div class="note">
+    <b>This is the honest finding, and it is worth more than a clean story.</b> "I tested it, p = 0.589, so I cannot claim
+    delay drives churn" survives a follow-up question. "Delay kills retention, −17%" does not — that figure comes from
+    second-granularity lateness flags with no censoring correction, and it reverses under proper testing.
+  </div>
+</section>
+
+<section>
+  <div class="head"><span class="num">10</span><h2>Delay has a geography</h2></div>
+  <p class="q">National late rate is <b>6.79%</b>, but it ranges from <b>21.46% in AL</b> to <b>2.76% in AM</b> — a <b>7.8×</b> spread. RJ is the first priority: 12.14% late on 12,310 orders, i.e. high rate <b>and</b> high volume.</p>
+  <img src="10_late_rate_state.png" alt="Late delivery rate by state">
+  <div class="note">
+    <b>Budget implication:</b> do not fix delivery nationally. Allocate by state — AL, MA, SE, PI and RJ absorb the problem,
+    while AM, RO and AP are already near best practice.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <b>Data:</b> Olist Brazilian E-Commerce Public Dataset (Kaggle), 9 CSVs, 99,441 orders raw.<br>
+  <b>Caliber:</b> window 2017-01-01 → 2018-08-31 (data ends 2018-10-17 and is never used as a cutoff);
+  valid orders = status ∉ (canceled, unavailable); 99,441 → 98,207 → 97,910 → 94,707 unique customers.<br>
+  <b>Repurchase:</b> main definition = a second purchase on a different calendar day within N days,
+  dynamic denominator (users observed ≥N days) — 1.31% at 90 days.<br>
+  <b>Model:</b> DuckDB, four layers — <code>mart_orders_clean</code> → <code>mart_order_level</code> →
+  <code>mart_user_level</code> → <code>mart_user_rfm</code>, 8 PASS/FAIL checks including
+  cartesian-inflation guard (wide-table Σprice = source Σprice = 13,449,529.68) and a repurchase
+  four-part lock (76,878 / 1,005 / 2,054 / 2,875).<br>
+  <b>Charts:</b> <code>tools/make_charts.py</code>, matplotlib, 200 dpi.
+</footer>
+
+</body>
+</html>
